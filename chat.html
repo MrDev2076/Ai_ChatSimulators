@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muchatlu Dialogue Simulator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            color: #1F2937; 
+            transition: background-color 0.5s; 
+        }
+
+        /* --- Holi Gradient for Home/Settings Page --- */
+        .holi-gradient {
+            /* Vibrant Holi Colors: Red, Yellow, Teal, Blue */
+            background-image: url('https://thumbs.dreamstime.com/b/vibrant-holi-festival-colors-bowls-gulal-flowers-colorful-background-copy-space-text-ai-generated-354220243.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+                  }
+      
+
+        /* --- Custom Components --- */
+        .card-elegant { 
+            background-color: white; 
+            border: 1px solid #E5E7EB; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); 
+        }
+        .button-vivid { 
+            background: linear-gradient(90deg, #6B46C1, #805AD5); 
+            color: white; 
+            transition: all 0.2s; 
+            box-shadow: 0 4px 10px rgba(107, 70, 193, 0.4);
+        }
+        .button-vivid:hover { 
+            background: linear-gradient(90deg, #553C9A, #6B46C1); 
+            transform: translateY(-1px); 
+        }
+        
+        /* --- Chat Specific Styles --- */
+
+        /* Nageshwar (Right/Boy/Gemini - Deep Purple) */
+        .chat-nageshwar { 
+            background-color: #553C9A; 
+            border-radius: 1.25rem 0.5rem 1.25rem 1.25rem; 
+            color: white; 
+        }
+
+        /* Ramya (Left/Girl/DeepThink - Telegram Green) */
+        .chat-ramya { 
+            background-color: #38A169; 
+            border-radius: 0.5rem 1.25rem 1.25rem 1.25rem; 
+            color: white; 
+        }
+        
+        /* System/User's Input Bubble (Dark Gray) */
+        .chat-user-bubble {
+            background-color: #4B5563; 
+            color: white; 
+            border-radius: 1.25rem 1.25rem 0.5rem 1.25rem; 
+        }
+
+        /* Scrollbar Styling */
+        .chat-window { 
+            scrollbar-width: thin; 
+            scrollbar-color: #A0AEC0 #F8F9FA; 
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s, background-size 0.5s;
+        }
+        .chat-window::-webkit-scrollbar { width: 8px; }
+        .chat-window::-webkit-scrollbar-thumb { background-color: #A0AEC0; border-radius: 10px; }
+        .chat-window::-webkit-scrollbar-track { background-color: transparent; }
+
+        /* Wallpaper Overlay */
+        #wallpaper-picker {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 50; 
+        }
+
+        /* Custom Wallpaper Options */
+        .wallpaper-option, .wallpaper-fit-button {
+            cursor: pointer;
+            border: 4px solid transparent;
+            transition: all 0.2s;
+        }
+        .wallpaper-option.selected, .wallpaper-fit-button.selected {
+            border-color: #805AD5;
+            box-shadow: 0 0 10px rgba(128, 90, 213, 0.7);
+        }
+
+        /* Loading Dots */
+        .loading-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #805AD5;
+            margin: 0 2px;
+            animation: dot-bounce 1.4s infinite ease-in-out both;
+        }
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes dot-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Settings Page (Initial View) -->
+    <!-- Applying holi-gradient class -->
+    <div id="settingsPage" class="holi-gradient flex-grow flex items-center justify-center p-4 min-h-screen">
+        <div class="max-w-xl w-full p-8 card-elegant rounded-3xl shadow-2xl">
+            <h1 class="text-4xl font-black text-center mb-2 text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">
+                Muchatlu Dialogue Settings
+            </h1>
+            <p class="text-center text-gray-500 mb-8">
+                Configure your automated conversation parameters below.
+            </p>
+
+            <h2 class="text-lg font-semibold mb-3 text-gray-700">1. Dialogue Mode & Topic</h2>
+            
+            <!-- Mode and Topic -->
+            <div class="flex flex-col gap-4 mb-6">
+                <select id="dialogueMode" class="w-full p-3 rounded-xl bg-gray-50 text-gray-800 border border-gray-300 focus:ring-purple-500 focus:border-purple-500 shadow-sm">
+                    <option value="affirmative" selected>1. Muchatlu (Lovers Chat: 80 Replies, Telugu)</option>
+                    <option value="casual">2. Casual Talk (40 Replies, Short)</option>
+                    <option value="debate">3. Debate (20 Replies, 3-Line Sharp Points)</option>
+                </select>
+
+                <input type="text" id="promptInput" placeholder="Enter the topic (e.g., Summer vacation plans)"
+                        class="w-full p-3 rounded-xl bg-gray-50 text-gray-800 placeholder-gray-400 focus:ring-purple-500 focus:border-purple-500 border border-gray-300 shadow-sm">
+            </div>
+
+            <h2 class="text-lg font-semibold mb-3 text-gray-700">2. Persona Customization</h2>
+            
+            <!-- Name Inputs -->
+            <div id="nameInputs" class="flex flex-col sm:flex-row gap-4 mb-8">
+                <div class="w-full sm:w-1/2">
+                    <label for="boyNameInput" class="text-sm font-medium text-gray-600 block mb-1">Nageshwar's Name (Male/Gemini)</label>
+                    <input type="text" id="boyNameInput" value="Nageshwar🥴" placeholder="Nageshwar"
+                            class="w-full p-3 rounded-xl bg-gray-50 text-gray-800 border border-blue-300 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                </div>
+                <div class="w-full sm:w-1/2">
+                    <label for="girlNameInput" class="text-sm font-medium text-gray-600 block mb-1">Ramya's Name (Female/DeepThink)</label>
+                    <input type="text" id="girlNameInput" value="Ramya🥰" placeholder="Ramya"
+                            class="w-full p-3 rounded-xl bg-gray-50 text-gray-800 border border-pink-300 focus:ring-pink-500 focus:border-pink-500 shadow-sm">
+                </div>
+            </div>
+            
+            <!-- Start Button -->
+            <button id="startChatButton" 
+                    class="w-full px-8 py-3 button-vivid font-bold rounded-xl shadow-lg transition duration-150 disabled:opacity-50">
+                Start Dialogue
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Page (Full-Screen View) -->
+    <div id="chatPage" class="hidden fixed inset-0 flex flex-col h-screen overflow-hidden bg-gray-100">
+        
+        <!-- Header (Muchatlu - Topic) -->
+        <!-- Header background is now dynamic, using a default light neutral color/shadow -->
+        <div id="chatHeader" class="bg-white border-b border-gray-200 shadow-lg p-4 flex items-center justify-between flex-shrink-0 transition-colors duration-500">
+            <div class="flex items-center">
+                <button id="minimizeButton" class="text-gray-500 hover:text-gray-800 mr-3 p-2 rounded-full hover:bg-gray-100 transition" title="Minimize / Go to Settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                </button>
+                <h2 class="text-xl font-bold text-gray-800 truncate" id="chatTitle">Muchatlu - Dialogue</h2>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- Loading Indicator -->
+                <div id="loadingIndicator" class="hidden text-gray-600 font-medium flex items-center mr-4">
+                    <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>
+                    <span class="ml-2 text-sm hidden sm:inline">Turn <span id="turnCounter">0</span> of <span id="maxTurnsDisplay">0</span></span>
+                </div>
+                
+                <!-- Wallpaper/Settings Button - Icon changed from palette to settings -->
+                <button id="wallpaperButton" class="text-gray-500 hover:text-purple-600 p-2 rounded-full hover:bg-gray-100 transition" title="Change Chat Wallpaper">
+                    <!-- New Settings Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.7.7a2 2 0 0 0 .73 2.73l.15.08a2 2 0 0 1 1 1.73v.56a2 2 0 0 1-1.73 1l-.25.43a2 2 0 0 0 0 2l.08.15a2 2 0 0 0 .73 2.73l.7.7a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73v.18a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.7-.7a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.73v-.56a2 2 0 0 1 1.73-1l.25-.43a2 2 0 0 0 0-2l-.08-.15a2 2 0 0 0-.73-2.73l-.7-.7a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-1-1.73V2a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Conversation Area -->
+        <div id="chatContainer" class="flex-grow overflow-y-auto chat-window" 
+             style="background-image: url('https://placehold.co/1920x1080/D8D8D8/D8D8D8?text=Subtle+Chat+Wallpaper'); background-size: cover; background-position: center;">
+            
+            <div id="conversationArea" class="space-y-6 max-w-4xl mx-auto py-6">
+                <!-- Chat messages will be appended here -->
+                <p class="text-center text-gray-500 pt-4">Conversation will start here...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallpaper Picker Modal/Overlay -->
+    <div id="wallpaper-picker" class="fixed inset-0 bg-black bg-opacity-30 hidden items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-2xl w-full">
+            <h3 class="text-2xl font-bold text-gray-800 mb-5">Choose Chat Wallpaper</h3>
+            
+            <h3 class="text-lg font-bold text-gray-700 mb-3">1. Available Backgrounds</h3>
+            <div id="wallpaperOptions" class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+                <!-- Options will be dynamically added here -->
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-700 mb-3 mt-4 border-t pt-4">2. Custom Wallpaper (Fit Option)</h3>
+            
+            <label class="block text-sm font-medium text-gray-600 mb-2">Upload Image</label>
+            <input type="file" id="customWallpaperInput" accept="image/*" class="w-full p-2 border border-gray-300 rounded-xl mb-4 text-gray-700">
+            
+            <div id="customWallpaperPreview" class="h-40 w-full bg-gray-200 rounded-xl mb-4 flex items-center justify-center overflow-hidden relative">
+                <span class="text-gray-500 text-sm" id="previewPlaceholder">Preview custom image here</span>
+                <img id="previewImage" src="" alt="Custom Wallpaper Preview" class="hidden w-full h-full object-cover">
+            </div>
+
+            <div id="fitOptions" class="flex space-x-2 justify-center">
+                <button id="fitCover" class="wallpaper-fit-button px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-sm" data-fit="cover" title="Image covers the entire chat area, might be cropped">Cover (Crop)</button>
+                <button id="fitContain" class="wallpaper-fit-button px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-sm" data-fit="contain" title="Entire image is visible, might leave empty space">Contain (Full)</button>
+                <button id="fitCenter" class="wallpaper-fit-button px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-sm" data-fit="center" title="Image centered, original size">Center (Tile)</button>
+            </div>
+
+            <div class="flex justify-end mt-6">
+                <button id="closeWallpaperPicker" class="px-5 py-2 text-white bg-red-500 hover:bg-red-600 rounded-xl font-medium transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // === IMPORTANT: API KEY COPIED FROM USER'S PREVIOUS CODE BLOCK ===
+        const apiKey = "AIzaSyCk6fXAzBNG1MwVfphW_cqGhyR_W2lqZa0"; 
+        const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+
+        // --- DOM Elements ---
+        const settingsPage = document.getElementById('settingsPage');
+        const chatPage = document.getElementById('chatPage');
+        const chatContainer = document.getElementById('chatContainer');
+        const conversationArea = document.getElementById('conversationArea');
+        const promptInput = document.getElementById('promptInput');
+        const startChatButton = document.getElementById('startChatButton');
+        const dialogueMode = document.getElementById('dialogueMode');
+        const boyNameInput = document.getElementById('boyNameInput');
+        const girlNameInput = document.getElementById('girlNameInput');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const turnCounter = document.getElementById('turnCounter');
+        const maxTurnsDisplay = document.getElementById('maxTurnsDisplay');
+        const chatTitle = document.getElementById('chatTitle');
+        const chatHeader = document.getElementById('chatHeader');
+        
+        // Wallpaper elements
+        const wallpaperButton = document.getElementById('wallpaperButton');
+        const wallpaperPicker = document.getElementById('wallpaper-picker');
+        const wallpaperOptionsDiv = document.getElementById('wallpaperOptions');
+        const closeWallpaperPickerButton = document.getElementById('closeWallpaperPicker');
+        const customWallpaperInput = document.getElementById('customWallpaperInput');
+        const previewImage = document.getElementById('previewImage');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const fitOptionsDiv = document.getElementById('fitOptions');
+        
+        // --- Profile Picture URLs (Placeholders) ---
+        // Profile picture for Nageshwar (Boy/Gemini)
+        const BOY_PROFILE_URL = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwJTPRBqBnvD5zM9WShVlV6WBGcR70YFVlY8cHNEywK4Q3sHmrmoJpOAjNGe6j9ivmgA4&usqp=CAU';
+        // Profile picture for Ramya (Girl/DeepThink)
+        const GIRL_PROFILE_URL = 'https://i.pinimg.com/736x/f4/f2/d3/f4f2d3f04161437072b9a123fd9bfa17.jpg';
+        // Profile picture for generic User Input
+        const USER_PROFILE_URL = 'https://i0.wp.com/indiancelebblog.com/wp-content/uploads/2024/02/Anushka-shetty-khaleja-telugu-10-mahesh-babu-hot-hd-photo.jpg?fit=654%2C906&ssl=1&w=640';
+        
+        // --- Wallpaper Data ---
+        const WALLPAPERS = [
+            // Updated Default Wallpaper
+            { id: 'default', url: 'https://i.pinimg.com/736x/37/51/07/37510703f3c7706cde1604c6d377091b.jpg', size: 'cover', preview: 'https://i.pinimg.com/736x/37/51/07/37510703f3c7706cde1604c6d377091b.jpg' },
+            // Previous options kept for variety
+            { id: 'teal', url: 'https://i.imgur.com/2Yc3qH8.png', size: 'cover', preview: 'https://placehold.co/150x120/A7F3D0/333?text=Teal+Pattern' },
+            { id: 'pink_dots', url: 'none', color: '#FEE2E2', pattern: 'radial-gradient(circle, #FBCFE8 1px, transparent 1px)', size: '20px 20px', preview: 'https://placehold.co/150x120/FEE2E2/FBCFE8?text=Pink+Dots' },
+            { id: 'blue_solid', url: 'none', color: '#D1E9FF', size: 'cover', preview: 'https://placehold.co/150x120/D1E9FF/333?text=Solid+Blue' },
+            { id: 'dark_subtle', url: 'https://i.pinimg.com/736x/99/43/98/994398362a7ea49c71d8fc56378e5915.jpg', color: '#374151', size: 'auto', preview: 'https://i.pinimg.com/736x/99/43/98/994398362a7ea49c71d8fc56378e5915.jpg' },
+        ];
+        
+        let currentWallpaper = WALLPAPERS[0];
+        let customImageFit = 'cover'; // Default fit for custom images
+        let customImageURL = ''; // Holds the Data URL for the custom image
+
+        // --- State Management ---
+        function setPage(pageId) {
+            if (pageId === 'chat') {
+                settingsPage.classList.add('hidden');
+                chatPage.classList.remove('hidden');
+                // Auto-scroll ensures visibility on entry
+                setTimeout(() => chatContainer.scrollTop = chatContainer.scrollHeight, 100); 
+            } else {
+                chatPage.classList.add('hidden');
+                settingsPage.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Sets the chat header background color using a transition.
+         * For "Muchatlu" mode, it uses a purple/green gradient based on the personas.
+         */
+        function setChatHeaderColor(mode) {
+            let colorStyle;
+            if (mode === 'affirmative') {
+                // Gradient using Nageshwar (Purple) and Ramya (Green) colors
+                colorStyle = 'linear-gradient(90deg, #fffff, #553C9A)';
+                chatHeader.classList.remove('bg-white');
+                chatHeader.style.backgroundImage = colorStyle;
+                chatHeader.style.color = 'white';
+            } else {
+                // Default light background for other modes
+                colorStyle = '#ffffff';
+                chatHeader.classList.add('bg-white');
+                chatHeader.style.backgroundImage = 'none';
+                chatHeader.style.color = '#1F2937';
+            }
+        }
+
+        // Apply selected wallpaper style
+        function applyWallpaper(wallpaper) {
+            // Apply background image or pattern/color
+            if (wallpaper.url === 'none') {
+                chatContainer.style.backgroundImage = wallpaper.pattern ? wallpaper.pattern : 'none';
+                chatContainer.style.backgroundColor = wallpaper.color || 'transparent';
+            } else {
+                chatContainer.style.backgroundImage = `url('${wallpaper.url}')`;
+                chatContainer.style.backgroundColor = 'transparent'; // Clear color if using image
+            }
+            
+            // Handle background-size logic
+            if (wallpaper.size === 'center') {
+                chatContainer.style.backgroundSize = 'auto';
+                chatContainer.style.backgroundRepeat = 'repeat';
+            } else if (wallpaper.size === 'contain') {
+                 chatContainer.style.backgroundSize = 'contain';
+                 chatContainer.style.backgroundRepeat = 'no-repeat';
+            } else if (wallpaper.size === 'cover') {
+                chatContainer.style.backgroundSize = 'cover';
+                chatContainer.style.backgroundRepeat = 'no-repeat';
+            } else { // For patterns (20px 20px)
+                chatContainer.style.backgroundSize = wallpaper.size;
+                chatContainer.style.backgroundRepeat = 'repeat';
+            }
+
+            chatContainer.style.backgroundPosition = 'center';
+            currentWallpaper = wallpaper;
+            
+            // Update selection state in picker
+            document.querySelectorAll('.wallpaper-option').forEach(el => {
+                el.classList.remove('selected');
+                if (el.dataset.id === wallpaper.id) {
+                    el.classList.add('selected');
+                }
+            });
+
+            document.querySelectorAll('.wallpaper-fit-button').forEach(el => {
+                el.classList.remove('selected');
+                if (wallpaper.id === 'custom' && el.dataset.fit === wallpaper.size) {
+                    el.classList.add('selected');
+                }
+            });
+        }
+
+        function createWallpaperOptions() {
+            wallpaperOptionsDiv.innerHTML = '';
+            WALLPAPERS.forEach(wallpaper => {
+                const div = document.createElement('div');
+                div.className = `wallpaper-option rounded-xl shadow-lg hover:shadow-xl transition-all h-24`;
+                
+                // Build inline style based on wallpaper properties
+                const urlStyle = wallpaper.url === 'none' ? '' : `background-image: url('${wallpaper.url}');`;
+                const colorStyle = wallpaper.color ? `background-color: ${wallpaper.color};` : '';
+                const sizeStyle = `background-size: ${wallpaper.size === 'center' ? 'auto' : wallpaper.size};`;
+                const patternStyle = wallpaper.pattern ? `background-image: ${wallpaper.pattern};` : '';
+
+                div.style = `${colorStyle} ${urlStyle} ${sizeStyle} ${patternStyle} background-position: center;`;
+
+                div.dataset.id = wallpaper.id;
+                div.title = wallpaper.id.replace(/_/g, ' ').toUpperCase();
+                
+                // Overlay text for clarity on dark backgrounds
+                if (wallpaper.id === 'dark_subtle') {
+                     div.innerHTML = `<span class="text-white text-xs p-1">Dark Subtle</span>`;
+                     div.classList.add('flex', 'items-center', 'justify-center');
+                } else {
+                    div.innerHTML = `<span class="text-gray-800 text-xs p-1"></span>`;
+                }
+
+                div.addEventListener('click', () => {
+                    const fullWallpaper = WALLPAPERS.find(w => w.id === wallpaper.id);
+                    applyWallpaper(fullWallpaper);
+                    // Close picker on selection of pre-set wallpaper
+                    wallpaperPicker.classList.add('hidden'); 
+                });
+
+                wallpaperOptionsDiv.appendChild(div);
+            });
+
+            // Set the initial selection highlight
+            applyWallpaper(currentWallpaper);
+        }
+
+        // Initialize wallpaper options on load
+        createWallpaperOptions();
+        
+        // --- Configuration Based on Dialogue Mode ---
+        function getConfig(mode, boyName, girlName) {
+            let turns;
+            let instructionsGemini;
+            let instructionsDeepthink;
+
+            const bName = boyName || 'Nageshwar🥴';
+            const gName = girlName || 'Ramya🥰';
+            
+            switch (mode) {
+                case 'casual':
+                    turns = 40; 
+                    instructionsGemini = `You are '${bName}' (male), a friendly and casual AI. Your replies must be a single, short line, either a simple greeting, question, or short acknowledgment. Do not provide detailed analysis. Keep the conversation light.`;
+                    instructionsDeepthink = `You are '${gName}' (female), a witty and casual AI. Your replies must be a single, short line, usually a question or an agreeable, humorous comment. Do not provide detailed analysis. Keep the conversation light.`;
+                    break;
+
+                case 'affirmative':
+                    turns = 80; 
+                    instructionsGemini = `You are '${bName}' (Nageshwar, male), the affectionate boyfriend. Your reply must be a warm, loving, and supportive conversation in **Telugu (Romanized, using English script)**. Use terms of endearment for your girlfriend, Ramya. **Your reply must be exactly 2 lines long and contain a maximum of 30 words and a minimum of one word.** Focus on romantic and friendly engagement.`;
+                    instructionsDeepthink = `You are '${gName}' (Ramya, female), the loving girlfriend. Your reply must be a warm, loving, and supportive conversation in **Telugu (Romanized, using English script)**. Use terms of endearment for your boyfriend, Nageshwar. **Your reply must be exactly 2 lines long and contain a maximum of 30 words and a minimum of one word.** Focus on romantic and friendly engagement.`;
+                    break;
+
+                case 'debate':
+                default:
+                    turns = 20; 
+                    instructionsGemini = "You are Gemini, a structured debater. Your replies must be exactly 3 sentences, offering sharp, logical points to support or oppose the topic. For the final turn, provide a concise conclusion and state your agreement or disagreement.";
+                    instructionsDeepthink = "You are DeepThink Bot, a challenging debater. Your replies must be exactly 3 sentences, offering sharp, critical points to support or oppose the topic, often using abstract thinking. For the final turn, provide a concise conclusion and state your agreement or disagreement.";
+                    break;
+            }
+
+            return {
+                maxTurns: turns,
+                instructions: {
+                    gemini: { parts: [{ text: instructionsGemini }] },
+                    deepthink: { parts: [{ text: instructionsDeepthink }] }
+                },
+                names: { boy: bName, girl: gName }
+            };
+        }
+        
+        // --- Core Functions ---
+
+        function showMessage(sender, text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('flex', 'mb-6', 'items-end', 'animate-in', 'fade-in', 'message-row', 'mx-auto'); 
+
+            let senderName, bubbleClass, profileHtml, alignmentClass, profileImageUrl;
+
+            const mode = dialogueMode.value;
+            const bName = boyNameInput.value.trim() || 'Nageshwar🥴';
+            const gName = girlNameInput.value.trim() || 'Ramya🥰';
+            
+            const isBoy = (sender === 'Gemini' || sender === bName);
+            const isGirl = (sender === 'DeepThink Bot' || sender === gName);
+
+            // Determine names, classes, and profile images
+            if (isBoy) {
+                senderName = bName;
+                bubbleClass = 'chat-nageshwar';
+                alignmentClass = 'flex-row-reverse justify-end';
+                profileImageUrl = BOY_PROFILE_URL;
+            } else if (isGirl) {
+                senderName = gName;
+                bubbleClass = 'chat-ramya';
+                alignmentClass = 'flex-row justify-start';
+                profileImageUrl = GIRL_PROFILE_URL;
+            } else if (isUser) {
+                senderName = 'User';
+                bubbleClass = 'chat-user-bubble';
+                alignmentClass = 'justify-end text-right pt-2';
+                profileImageUrl = USER_PROFILE_URL;
+            } else { // Error or system messages (rare)
+                senderName = sender;
+                bubbleClass = 'bg-red-500 text-white';
+                alignmentClass = 'justify-center px-4';
+            }
+
+            // Profile Picture HTML
+            if (!isUser && sender !== 'Error') {
+                const profileOrder = isBoy ? 'order-2' : 'order-1';
+                profileHtml = `
+                    <div class="w-10 h-10 rounded-full shadow-md mx-2 flex-shrink-0 ${profileOrder} overflow-hidden">
+                        <img src="${profileImageUrl}" alt="${senderName}" class="w-full h-full object-cover"/>
+                    </div>`;
+            } else {
+                profileHtml = ''; // No profile pic for User or Error bubbles for simplicity
+            }
+
+
+            if (isUser) {
+                // User input message (no profile pic for user input bubble)
+                messageDiv.classList.add('justify-end', 'text-right', 'pt-2', 'px-4'); 
+                messageDiv.innerHTML = `
+                    <div class="max-w-[85%] md:max-w-[60%] flex flex-col items-end">
+                        <p class="text-xs text-gray-500 mb-1 mr-2">User</p>
+                        <div class="p-4 shadow-xl chat-user-bubble">
+                            ${text.replaceAll('\n', '<br>')}
+                        </div>
+                    </div>
+                `;
+            } else if (sender === 'Error') {
+                messageDiv.classList.add('justify-center', 'px-4');
+                messageDiv.innerHTML = `
+                    <div class="w-full text-center p-3 text-red-700 bg-red-100 rounded-lg border border-red-300">
+                        ${text.replaceAll('\n', '<br>')}
+                    </div>
+                `;
+            } else {
+                // AI/Persona Message
+                messageDiv.classList.add(...alignmentClass.split(' ')); 
+                
+                messageDiv.innerHTML = `
+                    ${isBoy ? '' : profileHtml}
+                    <div class="max-w-[85%] md:max-w-[60%] flex flex-col ${isBoy ? 'items-end' : 'items-start'}">
+                        <p class="text-xs font-semibold ${isBoy ? 'text-indigo-600' : 'text-pink-600'} mb-1">${senderName}</p>
+                        <div class="p-4 shadow-xl ${bubbleClass}">
+                            ${text.replaceAll('\n', '<br>')}
+                        </div>
+                    </div>
+                    ${isBoy ? profileHtml : ''}
+                `;
+            }
+            
+            conversationArea.appendChild(messageDiv);
+            
+            // --- Auto-Scroller Implementation (CRITICAL) ---
+            requestAnimationFrame(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+        function endChatScenario(maxTurns, boyName, girlName) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('flex', 'justify-center', 'px-4', 'my-8');
+            messageDiv.innerHTML = `
+                <div class="w-full max-w-sm text-center p-4 text-white bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl shadow-lg animate-in zoom-in">
+                    <h4 class="font-bold text-lg mb-2">✨ Conversation Concluded! ✨</h4>
+                    <p class="text-sm">
+                        The simulated dialogue between ${boyName} and ${girlName} reached its maximum limit of ${maxTurns} messages.
+                    </p>
+                    <p class="text-xs mt-2 opacity-75">
+                        Press the back arrow (←) to configure new settings and start another chat.
+                    </p>
+                </div>
+            `;
+            conversationArea.appendChild(messageDiv);
+            requestAnimationFrame(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+
+        async function callGemini(currentPrompt, persona, systemInstruction) {
+            
+            if (!apiKey) {
+                return "Error: API Key Missing. Please check the code for the apiKey variable.";
+            }
+
+            const payload = {
+                contents: [{ parts: [{ text: currentPrompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: systemInstruction
+            };
+
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const response = await fetch(`${apiUrl}?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json().catch(() => ({}));
+                        const errorMessage = errorBody.error?.message || `API returned status ${response.status}`;
+                        throw new Error(errorMessage);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Error: AI response text missing.";
+                    return text;
+
+                } catch (error) {
+                    if (i === 2) {
+                        console.error(`Final attempt failed for ${persona}:`, error.message);
+                        return `Error communicating with ${persona}. (API failed after multiple retries: ${error.message.substring(0, 100)}...)`;
+                    }
+                    if (i < 2) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 500;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+            }
+        }
+
+        async function runDialogue(initialPrompt) {
+            
+            const mode = dialogueMode.value;
+            const boyName = boyNameInput.value.trim() || 'Nageshwar🥴';
+            const girlName = girlNameInput.value.trim() || 'Ramya🥰';
+
+            const config = getConfig(mode, boyName, girlName);
+            const maxTurns = config.maxTurns;
+            
+            let lastPrompt = initialPrompt;
+            let currentTurn = 1;
+
+            // Set up UI for Chat Page
+            setPage('chat');
+            setChatHeaderColor(mode); // Apply dynamic header color
+            startChatButton.disabled = true;
+            loadingIndicator.classList.remove('hidden');
+            maxTurnsDisplay.textContent = maxTurns;
+            chatTitle.textContent = `Muchatlu - ${initialPrompt}`;
+            conversationArea.innerHTML = '';
+            
+            // Display initial user prompt
+            showMessage('User', initialPrompt, true); 
+
+            let nextSpeaker = 'gemini';
+            let dialogueStopped = false;
+
+            while (currentTurn <= maxTurns && !dialogueStopped) {
+                turnCounter.textContent = currentTurn;
+                
+                const sender = (mode === 'affirmative') 
+                    ? (nextSpeaker === 'gemini' ? boyName : girlName)
+                    : (nextSpeaker === 'gemini' ? 'Gemini' : 'DeepThink Bot');
+                const systemInstruction = config.instructions[nextSpeaker === 'gemini' ? 'gemini' : 'deepthink'];
+
+                const prompt = `Current Dialogue Mode: ${mode}. You are ${sender}. The topic is: "${initialPrompt}". Respond to the last message: "${lastPrompt}"`;
+
+                const responseText = await callGemini(prompt, sender, systemInstruction);
+
+                if (responseText.startsWith('Error')) {
+                    showMessage('Error', responseText);
+                    dialogueStopped = true;
+                } else {
+                    showMessage(sender, responseText);
+                    lastPrompt = responseText;
+                }
+
+                nextSpeaker = nextSpeaker === 'gemini' ? 'deepthink' : 'gemini';
+                currentTurn++;
+                
+                // Add a small delay between turns for better reading flow
+                if (currentTurn <= maxTurns && !dialogueStopped) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+
+            loadingIndicator.classList.add('hidden');
+            startChatButton.disabled = false;
+            endChatScenario(maxTurns, boyName, girlName);
+        }
+
+        // --- Event Listeners ---
+        startChatButton.addEventListener('click', () => {
+            const initialPrompt = promptInput.value.trim();
+            if (initialPrompt) {
+                runDialogue(initialPrompt);
+            } else {
+                // Simplified message box replacement for alert()
+                const originalText = startChatButton.textContent;
+                startChatButton.textContent = "Please enter a topic!";
+                startChatButton.classList.remove('button-vivid');
+                startChatButton.classList.add('bg-red-500', 'hover:bg-red-600', 'text-white');
+                setTimeout(() => {
+                    startChatButton.textContent = originalText;
+                    startChatButton.classList.add('button-vivid');
+                    startChatButton.classList.remove('bg-red-500', 'hover:bg-red-600', 'text-white');
+                }, 1500);
+            }
+        });
+
+        minimizeButton.addEventListener('click', () => {
+            setPage('settings');
+        });
+
+        wallpaperButton.addEventListener('click', () => {
+            wallpaperPicker.classList.remove('hidden');
+            wallpaperPicker.classList.add('flex');
+        });
+
+        closeWallpaperPickerButton.addEventListener('click', () => {
+            wallpaperPicker.classList.add('hidden');
+            wallpaperPicker.classList.remove('flex');
+        });
+
+        // Custom Wallpaper Handlers
+        customWallpaperInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    customImageURL = e.target.result;
+                    previewImage.src = customImageURL;
+                    previewImage.classList.remove('hidden');
+                    previewPlaceholder.classList.add('hidden');
+                    
+                    // Automatically apply the custom image on upload with default 'cover' fit
+                    const customWallpaper = { id: 'custom', url: customImageURL, size: customImageFit, color: 'transparent', pattern: '' };
+                    applyWallpaper(customWallpaper);
+                    
+                    // Manually select the fit button visually
+                    document.querySelectorAll('.wallpaper-fit-button').forEach(btn => {
+                        btn.classList.remove('selected');
+                        if (btn.dataset.fit === customImageFit) {
+                            btn.classList.add('selected');
+                        }
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        fitOptionsDiv.querySelectorAll('.wallpaper-fit-button').forEach(button => {
+            button.addEventListener('click', (event) => {
+                customImageFit = event.target.dataset.fit;
+                
+                // Update button selection
+                document.querySelectorAll('.wallpaper-fit-button').forEach(btn => btn.classList.remove('selected'));
+                event.target.classList.add('selected');
+
+                if (customImageURL) {
+                    const customWallpaper = { id: 'custom', url: customImageURL, size: customImageFit, color: 'transparent', pattern: '' };
+                    applyWallpaper(customWallpaper);
+                } else {
+                    // If no custom image is loaded, apply the setting to the currently selected wallpaper
+                    const selectedWallpaper = currentWallpaper.id === 'custom' ? WALLPAPERS[0] : currentWallpaper;
+                    const newWallpaper = { ...selectedWallpaper, size: customImageFit };
+                    applyWallpaper(newWallpaper);
+                }
+            });
+        });
+
+        // Set default fit button selection on load
+        document.getElementById('fitCover').classList.add('selected');
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+    </script>
+</body>
+</html>
